@@ -1,0 +1,130 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║     HƯỚNG DẪN KẾT NỐI VỚI SQL SERVER MICROSOFT                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+BƯỚC 1: KIỂM TRA SQL SERVER ĐANG CHẠY
+────────────────────────────────────────────────────────────────────
+
+1. Mở "Services" (services.msc)
+   - Nhấn Windows + R
+   - Gõ: services.msc
+   - Nhấn Enter
+
+2. Tìm các service sau:
+   ✓ SQL Server (MSSQLSERVER)        → Đang chạy
+   ✓ SQL Server (SQLEXPRESS)         → Đang chạy (nếu cài Express)
+   ✓ SQL Server Browser              → Đang chạy
+
+3. Nếu Service chưa chạy:
+   - Click chuột phải → Start
+   - Chọn "Automatic" để tự động khởi động
+
+────────────────────────────────────────────────────────────────────
+BƯỚC 2: XÁC ĐỊNH TÊN INSTANCE SQL SERVER
+────────────────────────────────────────────────────────────────────
+
+Mở SQL Server Management Studio (SSMS) và xem tên instance:
+- localhost (mặc định)
+- localhost\SQLEXPRESS (nếu cài Express)
+- localhost\TÊNINSTANCE (nếu cài named instance)
+
+HOẶC mở Command Prompt (CMD) và gõ:
+    sc query | findstr MSSQLSERVER
+
+────────────────────────────────────────────────────────────────────
+BƯỚC 3: CẤU HÌNH TRONG DatabaseHelper.cs
+────────────────────────────────────────────────────────────────────
+
+Mở file: Multi_Socket\DatabaseHelper.cs
+
+TÌNH HUỐNG 1: SQL Server thông thường (MSSQLSERVER)
+────────────────────────────────────────────────────
+✓ Giữ nguyên dòng 13 (KHÔNG cần thay đổi):
+  private static string connectionString = "Data Source=localhost;...";
+
+
+TÌNH HUỐNG 2: SQL Server Express (SQLEXPRESS)
+────────────────────────────────────────────────
+→ Comment dòng 13 (thêm // ở đầu):
+  // private static string connectionString = "Data Source=localhost;...";
+
+→ Bỏ comment dòng 16 (xóa // ở đầu):
+  private static string connectionString = "Data Source=localhost\\SQLEXPRESS;...";
+
+
+TÌNH HUỐNG 3: SQL Server với Username/Password
+───────────────────────────────────────────────
+→ Comment dòng 13
+→ Bỏ comment dòng 19
+→ Thay "yourpassword" bằng mật khẩu SQL Server của bạn
+
+
+────────────────────────────────────────────────────────────────────
+BƯỚC 4: KHỞI ĐỘNG CHƯƠNG TRÌNH
+────────────────────────────────────────────────────────────────────
+
+1. Build project (Build → Build Solution)
+2. Chạy chương trình (F5)
+3. Click "Khởi động Server"
+4. Nhập port: 9000
+5. Click "Start Server"
+
+Database sẽ TỰ ĐỘNG được tạo!
+
+────────────────────────────────────────────────────────────────────
+NẾU GẶP LỖI KẾT NỐI
+────────────────────────────────────────────────────────────────────
+
+LỖI 1: "A network-related or instance-specific error occurred..."
+→ SQL Server chưa chạy
+→ Giải pháp: Khởi động service SQL Server
+
+LỖI 2: "Cannot open database 'MultiSocketDB'..."
+→ Database chưa được tạo
+→ Giải pháp: Tạo database thủ công (xem bước 5)
+
+LỖI 3: "Login failed for user..."
+→ Authentication không đúng
+→ Giải pháp: Dùng Option C (username/password) hoặc kiểm tra quyền
+
+────────────────────────────────────────────────────────────────────
+BƯỚC 5 (TÙY CHỌN): TẠO DATABASE THỦ CÔNG
+────────────────────────────────────────────────────────────────────
+
+Nếu tự động không được, tạo database thủ công:
+
+1. Mở SQL Server Management Studio (SSMS)
+2. Connect đến server
+3. Right-click "Databases" → New Database
+4. Tên: MultiSocketDB
+5. Click OK
+
+6. Tạo bảng Users:
+   - Chọn database MultiSocketDB
+   - Click "New Query"
+   - Chạy script:
+
+     CREATE TABLE Users (
+         UserId INT PRIMARY KEY IDENTITY(1,1),
+         Username NVARCHAR(50) UNIQUE NOT NULL,
+         Password NVARCHAR(256) NOT NULL,
+         Email NVARCHAR(100) NOT NULL,
+         FullName NVARCHAR(100),
+         Birthday DATE
+     )
+
+7. Chạy lại chương trình
+
+────────────────────────────────────────────────────────────────────
+KIỂM TRA KẾT NỐI THÀNH CÔNG
+────────────────────────────────────────────────────────────────────
+
+✅ Server log hi displays:
+   - "Database created successfully!" hoặc
+   - Không có lỗi gì
+
+✅ Có thể đăng ký tài khoản mới
+✅ Có thể đăng nhập thành công
+
+═══════════════════════════════════════════════════════════════════════
+

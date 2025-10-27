@@ -1,0 +1,65 @@
+// FILE MẪU - Copy phần này vào DatabaseHelper.cs
+// Từ dòng 9-17, THAY THẾ BẰNG code dưới đây:
+
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace Multi_Socket
+{
+    public static class DatabaseHelper
+    {
+        // CẤU HÌNH CHO SQL SERVER LOCALDB - DÙNG CẤU HÌNH NÀY!
+        private static string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=MultiSocketDB;Integrated Security=True;TrustServerCertificate=True";
+
+        // DƯỚI ĐÂY KHÔNG CẦN XÓA, GIỮ NGUYÊN
+        public static void CreateDatabaseIfNotExists()
+        {
+            try
+            {
+                string masterConnString = connectionString.Replace("Initial Catalog=MultiSocketDB", "Initial Catalog=master");
+                
+                using (SqlConnection connection = new SqlConnection(masterConnString))
+                {
+                    connection.Open();
+                    string createDbQuery = @"
+                        IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'MultiSocketDB')
+                        BEGIN
+                            CREATE DATABASE MultiSocketDB
+                        END";
+                    
+                    using (SqlCommand command = new SqlCommand(createDbQuery, connection))
+                    {
+                        command.ExecuteNonQuery();
+                        Console.WriteLine("Database created successfully!");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error creating database: {ex.Message}");
+                System.Windows.Forms.MessageBox.Show($"Lỗi tạo database: {ex.Message}\n\nHãy xem file HUONG_DAN_DATABASE.txt để biết cách thiết lập.", 
+                    "Lỗi Database", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Error);
+            }
+        }
+
+        // ... (phần còn lại giữ nguyên)
+    }
+}
+
+═══════════════════════════════════════════════════════════════════════════
+
+HƯỚNG DẪN SỬ DỤNG:
+==================
+
+1. Mở file DatabaseHelper.cs
+2. Tìm dòng 9-17
+3. THAY THẾ hoàn toàn bằng:
+   private static string connectionString = "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=MultiSocketDB;Integrated Security=True;TrustServerCertificate=True";
+   
+4. XÓA TẤT CẢ các comment khác (Option 1, Option 2, Option 3)
+5. Lưu file
+6. Build và chạy
+
+═══════════════════════════════════════════════════════════════════════════
+
